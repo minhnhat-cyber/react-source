@@ -31,18 +31,60 @@ const genders = [
   },
 ];
 
-const roles = [
+const departments = [
   {
-    value: "general-staff",
-    name: "General Staff",
+    value: "Manager",
+    name: "Manager",
+    positions: [
+      {
+        value: "developer-manager",
+        name: "Developer manager",
+      },
+      {
+        value: "cybersecurity-manager",
+        name: "Cybersecurity Manager",
+      },
+      {
+        value: "data-analyst-manager",
+        name: "Data Analyst Manager",
+      },
+    ],
   },
   {
-    value: "developer",
-    name: "Developer",
+    value: "information-technology",
+    name: "Information Technology",
+    positions: [
+      {
+        value: "developer",
+        name: "Developer",
+      },
+      {
+        value: "data analyst",
+        name: "Data Analyst",
+      },
+      {
+        value: "cybersecurity",
+        name: "Cybersecurity",
+      },
+    ],
   },
   {
-    value: "system-analyst",
-    name: "System Analyst",
+    value: "director",
+    name: "Director",
+    positions: [
+      {
+        value: "CISO",
+        name: "Chief Information Security Officer (CISO)",
+      },
+      {
+        value: "CFO",
+        name: "Chief Financial Officer (CFO)",
+      },
+      {
+        value: "CEO",
+        name: "Chief Executive Officer (CEO)",
+      },
+    ],
   },
 ];
 
@@ -52,22 +94,45 @@ function UserRegistration() {
   const [lastname, setLastname] = useState("");
   const [gender, setGender] = useState("");
   const [selectedHobbies, setSelectedHobbies] = useState([]);
-  const [role, setRole] = useState("");
+  const [department, setDepartment] = useState("");
+  const [jobPosition, setJobPosition] = useState("");
   const [submittedData, setSubmittedData] = useState(null);
 
+  const selectedDepartment = departments.find(
+    (item) => item.value === department
+  );
+
+  const availablePositions = selectedDepartment
+    ? selectedDepartment.positions
+    : [];
+
   function onHobbiesToggle(event) {
-    const targetValue = event.target.value;
+    const hobbyValue = event.target.value;
     const isChecked = event.target.checked;
 
     if (isChecked) {
-      setSelectedHobbies((prev) => {
-        return [...prev, targetValue];
+      setSelectedHobbies((previousHobbies) => {
+        if (previousHobbies.includes(hobbyValue)) {
+          return previousHobbies;
+        }
+
+        return [...previousHobbies, hobbyValue];
       });
     } else {
-      setSelectedHobbies((prev) => {
-        return prev.filter((item) => item !== targetValue);
+      setSelectedHobbies((previousHobbies) => {
+        return previousHobbies.filter(
+          (item) => item !== hobbyValue
+        );
       });
     }
+  }
+
+  function onDepartmentChange(event) {
+    const departmentValue = event.target.value;
+
+    setDepartment(departmentValue);
+
+    setJobPosition("");
   }
 
   function onSubmit(event) {
@@ -79,7 +144,8 @@ function UserRegistration() {
       lastname,
       gender,
       hobbies: selectedHobbies,
-      role,
+      department,
+      jobPosition,
     });
   }
 
@@ -89,7 +155,9 @@ function UserRegistration() {
     setLastname("");
     setGender("");
     setSelectedHobbies([]);
-    setRole("");
+    setDepartment("");
+    setJobPosition("");
+
     setSubmittedData(null);
   }
 
@@ -101,19 +169,31 @@ function UserRegistration() {
     return selectedGender ? selectedGender.name : "";
   }
 
-  function getRoleName(value) {
-    const selectedRole = roles.find(
-      (item) => item.value === value
-    );
-
-    return selectedRole ? selectedRole.name : " ";
-  }
-
   function getHobbyNames(values) {
     return hobbies
       .filter((hobby) => values.includes(hobby.value))
       .map((hobby) => hobby.name)
       .join(", ");
+  }
+
+  function getDepartmentName(value) {
+    const selected = departments.find(
+      (item) => item.value === value
+    );
+
+    return selected ? selected.name : "";
+  }
+
+  function getPositionName(departmentValue, positionValue) {
+    const selected = departments.find(
+      (item) => item.value === departmentValue
+    );
+
+    const position = selected?.positions.find(
+      (item) => item.value === positionValue
+    );
+
+    return position ? position.name : "";
   }
 
   return (
@@ -134,6 +214,7 @@ function UserRegistration() {
             onChange={(event) =>
               setUsername(event.target.value)
             }
+            required
           />
         </div>
 
@@ -148,6 +229,7 @@ function UserRegistration() {
             onChange={(event) =>
               setFirstname(event.target.value)
             }
+            required
           />
         </div>
 
@@ -162,6 +244,7 @@ function UserRegistration() {
             onChange={(event) =>
               setLastname(event.target.value)
             }
+            required
           />
         </div>
 
@@ -179,6 +262,7 @@ function UserRegistration() {
                   onChange={(event) =>
                     setGender(event.target.value)
                   }
+                  required
                 />
 
                 {item.name}
@@ -210,18 +294,20 @@ function UserRegistration() {
         </div>
 
         <div className="form-row">
-          <label htmlFor="role">Role</label>
+          <label htmlFor="department">Department</label>
 
           <select
-            id="role"
-            name="role"
-            value={role}
-            onChange={(event) =>
-              setRole(event.target.value)
-            }
+            id="department"
+            name="department"
+            value={department}
+            onChange={onDepartmentChange}
+            required
           >
-              <option value="" disabled hidden></option>
-            {roles.map((item) => (
+            <option value="" disabled hidden>
+              Select department
+            </option>
+
+            {departments.map((item) => (
               <option
                 key={item.value}
                 value={item.value}
@@ -232,10 +318,43 @@ function UserRegistration() {
           </select>
         </div>
 
+        <div className="form-row">
+          <label htmlFor="job-position">
+            Job Position
+          </label>
+
+          <select
+            id="job-position"
+            name="job-position"
+            value={jobPosition}
+            onChange={(event) =>
+              setJobPosition(event.target.value)
+            }
+            disabled={!department}
+            required
+          >
+            <option value="" disabled hidden>
+              Select position
+            </option>
+
+            {availablePositions.map((position) => (
+              <option
+                key={position.value}
+                value={position.value}
+              >
+                {position.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <hr />
 
         <div className="button-container">
-          <button type="button" onClick={onReset}>
+          <button
+            type="button"
+            onClick={onReset}
+          >
             Reset
           </button>
 
@@ -274,16 +393,26 @@ function UserRegistration() {
           <div className="result-row">
             <span>Hobbies</span>
             <span>
-              {getHobbyNames(
-                submittedData.hobbies
-              ) || "-"}
+              {getHobbyNames(submittedData.hobbies) || "-"}
             </span>
           </div>
 
           <div className="result-row">
-            <span>Role</span>
+            <span>Department</span>
             <span>
-              {getRoleName(submittedData.role)}
+              {getDepartmentName(
+                submittedData.department
+              )}
+            </span>
+          </div>
+
+          <div className="result-row">
+            <span>Job Position</span>
+            <span>
+              {getPositionName(
+                submittedData.department,
+                submittedData.jobPosition
+              )}
             </span>
           </div>
         </div>
