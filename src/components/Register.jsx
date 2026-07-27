@@ -52,7 +52,7 @@ function UserRegistration() {
   const [lastname, setLastname] = useState("");
   const [gender, setGender] = useState("");
   const [selectedHobbies, setSelectedHobbies] = useState([]);
-  const [role, setRole] = useState("general-staff");
+  const [role, setRole] = useState("");
   const [submittedData, setSubmittedData] = useState(null);
 
   function onHobbiesToggle(event) {
@@ -89,7 +89,7 @@ function UserRegistration() {
     setLastname("");
     setGender("");
     setSelectedHobbies([]);
-    setRole("general-staff");
+    setRole("");
     setSubmittedData(null);
   }
 
@@ -106,7 +106,7 @@ function UserRegistration() {
       (item) => item.value === value
     );
 
-    return selectedRole ? selectedRole.name : "";
+    return selectedRole ? selectedRole.name : " ";
   }
 
   function getHobbyNames(values) {
@@ -220,6 +220,7 @@ function UserRegistration() {
               setRole(event.target.value)
             }
           >
+              <option value="" disabled hidden></option>
             {roles.map((item) => (
               <option
                 key={item.value}
