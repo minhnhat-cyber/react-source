@@ -53,7 +53,6 @@ function UserRegistration() {
   const [gender, setGender] = useState("");
   const [selectedHobbies, setSelectedHobbies] = useState([]);
   const [role, setRole] = useState("general-staff");
-
   const [submittedData, setSubmittedData] = useState(null);
 
   function onHobbiesToggle(event) {
@@ -91,8 +90,6 @@ function UserRegistration() {
     setGender("");
     setSelectedHobbies([]);
     setRole("general-staff");
-
-    // Hide submitted result
     setSubmittedData(null);
   }
 
